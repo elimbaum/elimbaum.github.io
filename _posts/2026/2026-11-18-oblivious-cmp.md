@@ -173,7 +173,7 @@ $$
 m=\mathsf{open}([x]+[r]).
 $$
 
-Then we will check _whether $$m<[r]$$ using a _boolean_ comparison circuit! How does that help us? We just avoided a boolean comparison circuit with some nice algebra and... another boolean comparison circuit. But the real benefit is that we _no longer need a bit decomposition_ or share-conversion of values in the online phase. Instead, all "dual sharing" happens in preprocessing (or asynchronously), and does not depend on the input whatsoever.
+Then we will check whether $$m<[r]$$ using a _boolean_ comparison circuit! How does that help us? We just avoided a boolean comparison circuit with some nice algebra and... another boolean comparison circuit. But the real benefit is that we _no longer need a bit decomposition_ or share-conversion in the online phase. Instead, all "dual sharing" happens in preprocessing (or asynchronously), and does not depend on the input whatsoever.
 
 - If $$m<r$$, then the masked sum wrapped around mod $$p$$, so the parity flipped, and the lsb of $$x$$ is $$[\mathsf{lsb}(m)]\oplus[r_0]\oplus 1$$.(Remember $$\mathsf{lsb}(r)=r_0$$.) We compute $$m<r$$ as an _unsigned_ comparison, so this is **not** equivalent to $$x<0$$.
 - Otherwise, there was no wrap, so $$\mathsf{lsb}(x)=[\mathsf{lsb}(m)]\oplus[r_0]$$
@@ -219,7 +219,6 @@ $$
 \begin{align}
 (x < y) &\iff \eta_x\eta_y\eta_{x-y}\oplus\eta_x(\neg \eta_y)\oplus(\neg \eta_x)(\neg \eta_y)\eta_{x-y}\\
 &=\eta_x\eta_y\eta_{x-y}\oplus\eta_x\oplus \eta_x\eta_y\oplus(\neg \eta_x)(\neg \eta_y)\eta_{x-y}\\
-&=\eta_{x-y}(\eta_x\eta_y\oplus(\neg \eta_x)(\neg \eta_y))\oplus \eta_x \oplus \eta_x\eta_y\\
 &=\eta_{x-y}(1\oplus \eta_x\oplus\eta_y)\oplus \eta_x(1 \oplus\eta_y)\\
 &=\dots\text{arithmetize}\dots\\
 &=\eta_{x-y}(1 - \eta_x - \eta_y + 2\eta_x\eta_y) + \eta_x - \eta_x\eta_y
@@ -371,7 +370,7 @@ The left-hand sides are identical, but the right-hand sides are not.[^p3] Thus, 
 However, we can get around this with a comparison against a _fixed_ threshold. We define a new function:
 
 $$
-g_\alpha(x) = \begin{cases} 1 & x < \alpha \\ 0 & \text{otherwise} \end{cases}
+g_\alpha(x) = \begin{cases} 0 & x < \alpha \\ 1 & \text{otherwise} \end{cases}
 $$
 
 This is a _distributed comparison function_ (DCF). Specifically, if we can generate a DCF with $$\alpha = p/2$$, then we have our sign function. (Note that in this formulation, importantly, we are _no longer_ interested in the LSB of $$2x$$.)
