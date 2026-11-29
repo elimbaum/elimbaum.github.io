@@ -73,7 +73,7 @@ $$
 
 Since all $$z_u$$ differ by two or more, it is not possible for $$z_b+1$$ to collide with some other $$z_{b'}$$.
 
-To support length $$k$$ inputs, we need $$n\approx 2^k$$, with Alice sending $$O(n)$$ bits to Bob and computing $$O(n)$$ decryptions -- so the entire protocol is exponential in $$k$$. This is also clearly only semihonest (though Yao proposes some modifications to support malicious security).
+To support length $$k$$ inputs, we need $$n\approx 2^k$$, with Alice sending $$O(n\lambda)$$ bits to Bob and computing $$O(n)$$ decryptions -- so the entire protocol is exponential in $$k$$. This is also clearly only semihonest (though Yao proposes some modifications to support malicious security).
 
 Needless to say, the literature has improved on this result substantially. (We may want to support comparisons for billionaires, for example!)
 
@@ -87,7 +87,7 @@ Suppose we want to compare two $$k$$-bit integers $$x, y\in\mathbb Z_{2^k}$$, an
 
 1. Compute $$s=x\oplus y$$;
 2. Find the first occurrence $$\delta$$ of 1 in $$s$$ (that is, the first bit location where $$x$$ and $$y$$ differ);
-3. If $$x[\delta]=1$$, return `>`. Otherwise, return `<`.
+3. Return `>` if $$x[\delta]=1$$ and `≤` otherwise.
 
 ![first difference](/assets/img/cmp/first-diff.png){: style="max-width: 20em"}
 
@@ -157,9 +157,42 @@ And now we can easily distinguish between the two cases: if $$x$$ was in the pos
 
 ![negative case](/assets/img/cmp/neg-x.png)
 
+### lsb extraction
+
+Assume we can generate _random bit decompositions_ in preprocessing:
+
+$$
+([r], ([r_0], [r_1], \dots, [r_\ell])):r_i\in\{0,1\}\;\text{and}\;r=\sum_i 2^i r_i
+$$
+
+That is, a sharing of a random value $$r$$, as well as sharings of _each of its bits_. All sharings are taken $$\bmod p$$. (We'll discuss how to construct these below.)
+
+Perhaps counterintuitively, our next step is to mask $$x$$ by computing
+
+$$
+m=\mathsf{open}([x]+[r]).
+$$
+
+Then we will check _whether $$m<[r]$$ using a _boolean_ comparison circuit! How does that help us? We just avoided a boolean comparison circuit with some nice algebra and... another boolean comparison circuit. But the real benefit is that we _no longer need a bit decomposition_ or share-conversion of values in the online phase. Instead, all "dual sharing" happens in preprocessing (or asynchronously), and does not depend on the input whatsoever.
+
+- If $$m<r$$, then the masked sum wrapped around mod $$p$$, so the parity flipped, and the lsb of $$x$$ is $$[\mathsf{lsb}(m)]\oplus[r_0]\oplus 1$$.(Remember $$\mathsf{lsb}(r)=r_0$$.) We compute $$m<r$$ as an _unsigned_ comparison, so this is **not** equivalent to $$x<0$$.
+- Otherwise, there was no wrap, so $$\mathsf{lsb}(x)=[\mathsf{lsb}(m)]\oplus[r_0]$$
+
+We can directly compute these shares:
+
+$$
+\begin{align}
+[\mathsf{lsb}(x)] &= [r_0]\oplus \mathsf{lsb}(m) \\
+&= \begin{cases}
+    [r_0] & \text{if}\ \mathsf{lsb}(m)=0\\
+    1-[r_0] & \text{otherwise}
+\end{cases}
+\end{align}
+$$
+
 ### full generality
 
-To properly handle overflow, we can't just look at the sign of $$x-y$$: we also need to consider the existing signs of $$x$$ and $$y$$. Here's the full truth table (taken from [NO'07][no07], Table 2). $$*$$ means we don't care.
+To properly handle overflow, we can't just look at the sign of $$x-y$$: we also need to consider the existing signs of $$x$$ and $$y$$. Here's the full truth table (taken from [NO'07][no07], Table 2). The symbol $$*$$ means we don't care.
 
 | $$\mathsf{sgn}(x)$$ | $$\mathsf{sgn}(y)$$ | $$\mathsf{sgn}(x-y)$$ | $$x \mathop\square y$$ |
 | :-: | :-: | :-: | :-: |
@@ -206,34 +239,11 @@ $$
 >
 > That's one (full-width) multiplication gate per (single-bit) boolean gate. Each share can _only_ store 0 or 1. Obviously, we lose the local-evaluation property of XOR gates. No one said this was the most efficient --- but it sometimes beats share conversions.
 
-
 By first computing the product $$\eta_x\eta_y$$, this expression only requires one additional multiplication. ($$2\eta_x\eta_y$$ is a multiplication by a constant and locally computable.)
-
-So how do we compute $$\eta_x=\mathsf{sgn}(x)$$?
-
-### preprocessed bit decompositions
-
-Like many other questions in multiparty computation, the answer is preprocessing. We'll need a particular kind of correlation:
-
-$$
-([r], ([r_0], [r_1], \dots, [r_\ell])):r_i\in\{0,1\}\;\text{and}\;r=\sum_i 2^i r_i
-$$
-
-That is, a sharing of a random value $$r$$, as well as sharings of _each of its bits_. All sharings are taken $$\bmod p$$.
-
-Now to check $$[x<0]$$:
-1. Compute $$m=\mathsf{open}([x]+[r])$$. Since $$r$$ is random and not known to any party in the clear, it information-theoretically masks $$x$$.
-2. Now check if $$m<[r]$$ using the (arithmetized) boolean comparison circuit from above:
-
-    $$
-    m<r\implies x+r<r \implies x<0
-    $$
-
-Is this really any better? We just avoided a boolean comparison circuit with some nice algebra and... an arithmetized version of a boolean comparison circuit. But the real benefit is that we _no longer need a bit decomposition_ or share-conversion of values in the online phase. Instead, all "dual sharing" happens in preprocessing (or asynchronously), and does not depend on the input whatsoever.
 
 ### constructing correlations
 
-So we need a dual-mode sharing of a random value. Where do we get this from?
+All that's left is to generate these dual-mode sharings of a random value. Where do we get that from?
 
 Suppose we have a magic box in the sky that can generate random sharings (over some large field) of only _zero or one_. Composing $$\ell=\lceil\log_2 p \rceil$$ such correlations together, we can construct a sharing of $$[r]\in\mathbb F_p$$ along with a shared vector $$[\vec b]$$ of length $$\ell$$, such that
 

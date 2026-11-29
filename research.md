@@ -11,7 +11,7 @@ permalink: /research
 - ORQ: Complex Analytics on Private Data with Strong Security Guarantees ([SOSP 2025](https://sigops.org/s/conferences/sosp/2025/))
     - [post]({% post_url 2025/2025-09-16-orq %})
     - [eprint](https://eprint.iacr.org/2025/1657), [arXiv](https://arxiv.org/abs/2509.10793), [ACM DL](https://dl.acm.org/doi/10.1145/3731569.3764833)
-    - [github](https://github.com/CASP-Systems-BU/orq)
+    - [github](https://github.com/elimbaum/orq)
     - [slides](/assets/files/orq-sosp-slides.pdf)
     - **Distinguished Artifact Award!**
     - **Extended Version** invited for publication in [ACM Transactions on Computer Systems](https://doi.org/10.1145/3820248)
