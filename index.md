@@ -3,7 +3,7 @@
 
 {% include navbar.md %}
 
-This is Eli Baum’s personal website.
+This is Eli <span id="lastname">Baum</span>’s personal website.
 
 I am a PhD student at Boston University advised by [Kinan Dak Albab](https://www.babman.io/). I work on building usable and secure tools for multi-party computation, and dabble in a few other flavors of cryptography.
 
@@ -23,6 +23,10 @@ I am a PhD student at Boston University advised by [Kinan Dak Albab](https://www
 <script>
 if (window.location.search === "?bailis") {
 	document.title = "elibailis.com";
+	const lastname = document.querySelector("#lastname");
+	if (lastname) {
+		lastname.textContent = "Bailis";
+	}
 	const headingLink = document.querySelector("h1 a");
 	if (headingLink) {
 		headingLink.href = "https://elibailis.com/";
