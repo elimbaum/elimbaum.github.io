@@ -20,3 +20,13 @@ I am a PhD student at Boston University advised by [Kinan Dak Albab](https://www
 
 *updated {{ site.time | date: "%d %b %Y %H:%M %Z" }}*
 
+<script>
+if (window.location.search === "?bailis") {
+	document.title = "elibailis.com";
+	const headingLink = document.querySelector("h1 a");
+	if (headingLink) {
+		headingLink.href = "https://elibailis.com/";
+		headingLink.textContent = "elibailis.com";
+	}
+}
+</script>
